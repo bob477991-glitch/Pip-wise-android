@@ -313,50 +313,27 @@ jobs:
                   super.onSaveInstanceState(outState);
               }
 
-              @Override
-              public void onBackPressed() {
-                  if (webView != null && webView.canGoBack()) {
-                      webView.goBack();
-                  } else {
-                      super.onBackPressed();
-                  }
+            
+          @Override
+          public void onBackPressed() {
+              if (webView != null && webView.canGoBack()) {
+                  webView.goBack();
+              } else {
+                  super.onBackPressed();
+              }
+          }
 
-private boolean route(Uri uri) {
-    String scheme = uri.getScheme() == null
-        ? "" : uri.getScheme();
-
-    if ("https".equalsIgnoreCase(scheme)
-        || "http".equalsIgnoreCase(scheme)) {
-
-        String host = uri.getHost() == null
-            ? "" : uri.getHost().toLowerCase();
-
-        boolean internal =
-            host.equals("piplens-chart-flow.base44.app")
-            || host.endsWith(".base44.app")
-            || host.equals("base44.app")
-            || host.equals("accounts.google.com")
-            || host.endsWith(".google.com");
-
-        if (internal) {
-            return false;
-        }
-
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, uri));
-        } catch (Exception ignored) {}
-
-        return true;
-    }
-
-    if ("mailto".equalsIgnoreCase(scheme)
-        || "tel".equalsIgnoreCase(scheme)) {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, uri));
-        } catch (Exception ignored) {}
-        return true;
-    }
-
-    return true;
-}
+          @Override
+          protected void onDestroy() {
+              if (webView != null) {
+                  webView.stopLoading();
+                  webView.setWebChromeClient(null);
+                  webView.setWebViewClient(null);
+                  webView.destroy();
+                  webView = null;
+              }
+              super.onDestroy();
+          }
+      }
+          EOF
 
