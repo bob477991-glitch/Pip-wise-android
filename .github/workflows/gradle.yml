@@ -320,35 +320,43 @@ jobs:
                   } else {
                       super.onBackPressed();
                   }
-              }
 
-              @Override
-              protected void onDestroy() {
-                  if (webView != null) {
-                      webView.stopLoading();
-                      webView.setWebChromeClient(null);
-                      webView.setWebViewClient(null);
-                      webView.destroy();
-                      webView = null;
-                  }
-                  super.onDestroy();
-              }
-          }
-          EOF
+private boolean route(Uri uri) {
+    String scheme = uri.getScheme() == null
+        ? "" : uri.getScheme();
 
-      - name: Build APK
-        run: gradle assembleDebug
+    if ("https".equalsIgnoreCase(scheme)
+        || "http".equalsIgnoreCase(scheme)) {
 
-      - name: Verify APK
-        shell: bash
-        run: |
-          APK="app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          echo "APK size: $(du -h "$APK" | cut -f1)"
+        String host = uri.getHost() == null
+            ? "" : uri.getHost().toLowerCase();
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: OBI-PIPWISE-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 14
+        boolean internal =
+            host.equals("piplens-chart-flow.base44.app")
+            || host.endsWith(".base44.app")
+            || host.equals("base44.app")
+            || host.equals("accounts.google.com")
+            || host.endsWith(".google.com");
+
+        if (internal) {
+            return false;
+        }
+
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (Exception ignored) {}
+
+        return true;
+    }
+
+    if ("mailto".equalsIgnoreCase(scheme)
+        || "tel".equalsIgnoreCase(scheme)) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (Exception ignored) {}
+        return true;
+    }
+
+    return true;
+}
+
