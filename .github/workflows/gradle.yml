@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,6 +33,7 @@ jobs:
         run: |
           mkdir -p app/src/main/java/com/obiholdings/pipwise
           mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/drawable
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -69,22 +73,69 @@ jobs:
                   applicationId 'com.obiholdings.pipwise'
                   minSdk 23
                   targetSdk 35
-                  versionCode 1
-                  versionName '1.0'
+                  versionCode 2
+                  versionName '1.1'
               }
           }
+          EOF
+
+          cat > app/src/main/res/values/colors.xml <<'EOF'
+          <resources>
+              <color name="pipwise_black">#080808</color>
+              <color name="pipwise_gold">#D6AE52</color>
+          </resources>
+          EOF
+
+          cat > app/src/main/res/values/styles.xml <<'EOF'
+          <resources>
+              <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+                  <item name="android:fontFamily">sans</item>
+                  <item name="android:colorAccent">@color/pipwise_gold</item>
+                  <item name="android:statusBarColor">@color/pipwise_black</item>
+                  <item name="android:navigationBarColor">@color/pipwise_black</item>
+                  <item name="android:windowLightStatusBar">false</item>
+                  <item name="android:windowBackground">@color/pipwise_black</item>
+              </style>
+          </resources>
+          EOF
+
+          cat > app/src/main/res/drawable/ic_launcher.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path android:fillColor="#080808" android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#D6AE52" android:pathData="M19,24h70v4h-70z"/>
+              <path android:fillColor="#D6AE52" android:pathData="M19,80h70v4h-70z"/>
+              <path android:fillColor="#D6AE52" android:pathData="M23,30h7v48h-7z"/>
+              <path android:fillColor="#D6AE52" android:pathData="M78,30h7v48h-7z"/>
+              <path android:fillColor="#D6AE52" android:pathData="M35,43h10v30h-10z"/>
+              <path android:fillColor="#D6AE52" android:pathData="M38,35h4v8h-4z"/>
+              <path android:fillColor="#D6AE52" android:pathData="M38,73h4v8h-4z"/>
+              <path android:fillColor="#D6AE52" android:pathData="M53,34h10v25h-10z"/>
+              <path android:fillColor="#D6AE52" android:pathData="M56,27h4v7h-4z"/>
+              <path android:fillColor="#D6AE52" android:pathData="M56,59h4v9h-4z"/>
+              <path android:fillColor="#D6AE52" android:pathData="M68,49h7v20h-7z"/>
+              <path android:fillColor="#D6AE52" android:pathData="M69,42h4v7h-4z"/>
+              <path android:fillColor="#D6AE52" android:pathData="M69,69h4v7h-4z"/>
+          </vector>
           EOF
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
               <application
-                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+                  android:theme="@style/AppTheme"
                   android:label="OBI PIPWISE"
-                  android:usesCleartextTraffic="false">
+                  android:icon="@drawable/ic_launcher"
+                  android:allowBackup="false"
+                  android:usesCleartextTraffic="false"
+                  android:hardwareAccelerated="true">
                   <activity
                       android:name=".MainActivity"
-                      android:exported="true">
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
@@ -99,28 +150,167 @@ jobs:
 
           import android.app.Activity;
           import android.os.Bundle;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
+          import android.graphics.Color;
+          import android.view.View;
+          import android.view.Gravity;
+          import android.widget.FrameLayout;
+          import android.widget.ProgressBar;
+          import android.webkit.CookieManager;
           import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.webkit.WebResourceRequest;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
 
           public class MainActivity extends Activity {
+              private static final String HOME =
+                  "https://piplens-chart-flow.base44.app";
+
               private WebView webView;
+              private ProgressBar progress;
 
               @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
+              protected void onCreate(Bundle state) {
+                  super.onCreate(state);
+
+                  getWindow().setStatusBarColor(Color.rgb(8, 8, 8));
+                  getWindow().setNavigationBarColor(Color.rgb(8, 8, 8));
+
+                  FrameLayout root = new FrameLayout(this);
+                  root.setBackgroundColor(Color.rgb(8, 8, 8));
 
                   webView = new WebView(this);
+                  webView.setBackgroundColor(Color.rgb(8, 8, 8));
+
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
+                  settings.setDatabaseEnabled(true);
+                  settings.setLoadsImagesAutomatically(true);
+                  settings.setJavaScriptCanOpenWindowsAutomatically(false);
+                  settings.setSupportMultipleWindows(false);
+                  settings.setAllowFileAccess(false);
+                  settings.setAllowContentAccess(false);
+                  settings.setMixedContentMode(
+                      WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                  );
 
-                  webView.setWebViewClient(new WebViewClient());
-                  webView.setWebChromeClient(new WebChromeClient());
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      settings.setSafeBrowsingEnabled(true);
+                  }
 
-                  setContentView(webView);
-                  webView.loadUrl("https://piplens-chart-flow.base44.app");
+                  CookieManager cookies = CookieManager.getInstance();
+                  cookies.setAcceptCookie(true);
+                  cookies.setAcceptThirdPartyCookies(webView, true);
+
+                  progress = new ProgressBar(
+                      this, null,
+                      android.R.attr.progressBarStyleHorizontal
+                  );
+                  progress.setMax(100);
+                  progress.setProgressTintList(
+                      android.content.res.ColorStateList.valueOf(
+                          Color.rgb(214, 174, 82)
+                      )
+                  );
+                  progress.setBackgroundColor(Color.TRANSPARENT);
+
+                  root.addView(
+                      webView,
+                      new FrameLayout.LayoutParams(-1, -1)
+                  );
+
+                  FrameLayout.LayoutParams bar =
+                      new FrameLayout.LayoutParams(-1, 4, Gravity.TOP);
+
+                  root.addView(progress, bar);
+                  setContentView(root);
+
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public void onProgressChanged(
+                          WebView view, int value
+                      ) {
+                          progress.setProgress(value);
+                          progress.setVisibility(
+                              value >= 100 ? View.GONE : View.VISIBLE
+                          );
+                      }
+                  });
+
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public boolean shouldOverrideUrlLoading(
+                          WebView view, WebResourceRequest request
+                      ) {
+                          return route(request.getUrl());
+                      }
+
+                      @SuppressWarnings("deprecation")
+                      @Override
+                      public boolean shouldOverrideUrlLoading(
+                          WebView view, String url
+                      ) {
+                          return route(Uri.parse(url));
+                      }
+
+                      private boolean route(Uri uri) {
+                          String scheme = uri.getScheme() == null
+                              ? "" : uri.getScheme();
+
+                          if ("https".equalsIgnoreCase(scheme)
+                              || "http".equalsIgnoreCase(scheme)) {
+
+                              String host = uri.getHost() == null
+                                  ? "" : uri.getHost().toLowerCase();
+
+                              if (host.equals(
+                                  "piplens-chart-flow.base44.app"
+                              ) || host.endsWith(".base44.app")
+                                  || host.equals("accounts.google.com")
+                                  || host.endsWith(".google.com")) {
+                                  return false;
+                              }
+
+                              try {
+                                  startActivity(
+                                      new Intent(Intent.ACTION_VIEW, uri)
+                                  );
+                              } catch (Exception ignored) {}
+
+                              return true;
+                          }
+
+                          if ("mailto".equalsIgnoreCase(scheme)
+                              || "tel".equalsIgnoreCase(scheme)) {
+                              try {
+                                  startActivity(
+                                      new Intent(Intent.ACTION_VIEW, uri)
+                                  );
+                              } catch (Exception ignored) {}
+                              return true;
+                          }
+
+                          return true;
+                      }
+                  });
+
+                  if (state != null) {
+                      webView.restoreState(state);
+                  } else {
+                      webView.loadUrl(HOME);
+                  }
+              }
+
+              @Override
+              protected void onSaveInstanceState(Bundle outState) {
+                  if (webView != null) {
+                      webView.saveState(outState);
+                  }
+                  super.onSaveInstanceState(outState);
               }
 
               @Override
@@ -131,11 +321,30 @@ jobs:
                       super.onBackPressed();
                   }
               }
+
+              @Override
+              protected void onDestroy() {
+                  if (webView != null) {
+                      webView.stopLoading();
+                      webView.setWebChromeClient(null);
+                      webView.setWebViewClient(null);
+                      webView.destroy();
+                      webView = null;
+                  }
+                  super.onDestroy();
+              }
           }
           EOF
 
       - name: Build APK
         run: gradle assembleDebug
+
+      - name: Verify APK
+        shell: bash
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          echo "APK size: $(du -h "$APK" | cut -f1)"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
