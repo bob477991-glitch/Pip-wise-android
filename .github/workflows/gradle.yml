@@ -337,3 +337,20 @@ jobs:
       }
           EOF
 
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Verify APK
+        shell: bash
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          echo "APK size: $(du -h "$APK" | cut -f1)"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OBI-PIPWISE-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+          
