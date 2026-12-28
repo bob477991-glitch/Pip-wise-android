@@ -1,0 +1,209 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b0d">
+<meta name="description" content="OBI PIPWISE trading analysis and journal">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./styles.css">
+<title>OBI PIPWISE</title>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="mark">OBI</div><div><b>PIPWISE</b><small>MARKET INTELLIGENCE</small></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav id="nav">
+    <button class="nav active" data-tab="overview">▦ <span>Overview</span></button>
+    <button class="nav" data-tab="analyze">⌁ <span>Chart analysis</span></button>
+    <button class="nav" data-tab="journal">▤ <span>Trade journal</span></button>
+    <button class="nav" data-tab="performance">◫ <span>Performance</span></button>
+    <button class="nav" data-tab="premium">♛ <span>Premium</span><i>PRO</i></button>
+    <button class="nav hidden" id="adminNav" data-tab="admin">⚙ <span>Owner console</span></button>
+  </nav>
+  <div class="side-bottom">
+    <div class="upgrade">
+      <b>Unlock PIPWISE PRO</b>
+      <p>Advanced analysis and a more complete trading workspace.</p>
+      <button data-go="premium">View membership →</button>
+    </div>
+    <div class="account">
+      <div class="avatar">G</div>
+      <div><b id="accountLabel">Guest workspace</b><small id="accountStatus">LOCAL MODE</small></div>
+      <button id="signOut" class="ghost hidden">↪</button>
+    </div>
+  </div>
+</aside>
+<div class="shade" id="shade"></div>
+<main class="main">
+<header class="topbar">
+  <div class="top-left">
+    <button id="menuBtn" class="ghost menu">☰</button>
+    <div><small>OBI HOLDINGS / PIPWISE</small><h1 id="pageTitle">Overview</h1></div>
+  </div>
+  <div class="top-right"><span class="market"><i></i> MARKET TOOLS</span><span class="avatar">G</span></div>
+</header>
+<div class="content">
+
+<section class="view active" id="overview">
+  <div class="welcome">
+    <div><small class="gold">TRADING WORKSPACE</small><h2>Trade with a clearer edge.</h2><p>Analyze charts, track execution and measure your process.</p></div>
+    <button class="primary" data-go="analyze">✧ New analysis</button>
+  </div>
+  <div class="stats">
+    <article class="stat"><small>WIN RATE</small><strong id="winRate">—</strong><p id="winHint">Log trades to calculate</p></article>
+    <article class="stat"><small>CLOSED TRADES</small><strong id="closedTrades">0</strong><p>Journal performance</p></article>
+    <article class="stat"><small>OPEN POSITIONS</small><strong id="openTrades">0</strong><p>Manually tracked</p></article>
+    <article class="stat"><small>PLAN</small><strong id="planStatus">GUEST</strong><p id="planHint">Local workspace</p></article>
+  </div>
+  <div class="columns">
+    <article class="panel">
+      <div class="panel-head"><div><h3>Market chart</h3><p>TradingView chart widget · XAUUSD</p></div><span class="pill">CHART</span></div>
+      <div class="chart">
+        <iframe title="XAUUSD chart" src="https://s.tradingview.com/widgetembed/?frameElementId=tv_chart&symbol=OANDA%3AXAUUSD&interval=60&hidesidetoolbar=1&symboledit=1&saveimage=0&toolbarbg=0b0d10&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1"></iframe>
+      </div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><div><h3>Recent journal</h3><p>Your latest recorded trades</p></div><button class="link" data-go="journal">View all →</button></div>
+      <div id="recentTrades"></div>
+    </article>
+  </div>
+  <div class="notice"><b>ⓘ &nbsp;Analysis is decision support, not a promise of profit.</b><span>Confirm market conditions, spreads and risk before placing any trade.</span></div>
+</section>
+
+<section class="view" id="analyze">
+  <div class="intro"><small class="gold">CHART INTELLIGENCE</small><h2>Screenshot analysis</h2><p>Upload a chart image to prepare it for structured market analysis.</p></div>
+  <div class="analysis-grid">
+    <article class="panel">
+      <h3>Chart input</h3><p class="muted">PNG, JPG or WEBP · up to 10 MB</p>
+      <label class="field-label" for="symbol">MARKET</label>
+      <select id="symbol" class="field">
+        <option>XAUUSD</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>AUDUSD</option><option>BTCUSD</option>
+      </select>
+      <label class="field-label">TIMEFRAME</label>
+      <div class="timeframes" id="timeframes">
+        <button class="selected">15m</button><button>1H</button><button>4H</button><button>1D</button>
+      </div>
+      <label class="upload" for="chartFile" id="uploadBox">
+        <span class="upload-icon">▧</span><b>Choose chart screenshot</b>
+        <span>Tap to browse your device</span><small>PNG · JPG · WEBP</small>
+        <img id="preview" class="hidden" alt="Chart screenshot preview">
+      </label>
+      <input id="chartFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <div id="fileName" class="muted file-name"></div>
+      <button id="analyzeBtn" class="primary full">✧ Analyze chart</button>
+      <div id="analysisMessage" class="message hidden"></div>
+    </article>
+    <article class="panel guide">
+      <div class="guide-icon">⌁</div><h3>What PIPWISE evaluates</h3>
+      <ul>
+        <li>Market structure: BOS / CHOCH</li>
+        <li>Liquidity sweeps and equal highs/lows</li>
+        <li>Fair Value Gaps and imbalances</li>
+        <li>Trend alignment across timeframes</li>
+        <li>Entry, invalidation and risk/reward context</li>
+      </ul>
+      <div class="warning">AI screenshot interpretation is not active until the secure analysis backend and vision provider are configured. This app will not fabricate signals.</div>
+    </article>
+  </div>
+</section>
+
+<section class="view" id="journal">
+  <div class="intro split">
+    <div><small class="gold">EXECUTION TRACKER</small><h2>Trade journal</h2><p>Record outcomes and review your trading discipline.</p></div>
+    <button id="addTrade" class="primary">＋ Add trade</button>
+  </div>
+  <article class="panel table-panel">
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>MARKET</th><th>BIAS</th><th>ENTRY</th><th>STOP LOSS</th><th>TAKE PROFIT</th><th>RESULT</th><th>DATE</th></tr></thead>
+        <tbody id="tradeRows"></tbody>
+      </table>
+    </div>
+    <div id="emptyJournal" class="empty">Your journal is empty. Add your first trade.</div>
+  </article>
+</section>
+
+<section class="view" id="performance">
+  <div class="intro"><small class="gold">PERFORMANCE REVIEW</small><h2>Measure the process.</h2><p>Statistics are calculated from journal entries, not broker-verified account history.</p></div>
+  <div class="stats">
+    <article class="stat"><small>WIN RATE</small><strong id="perfWin">—</strong><p>Wins ÷ closed trades</p></article>
+    <article class="stat"><small>WINS</small><strong id="perfWins">0</strong><p>Marked as wins</p></article>
+    <article class="stat"><small>LOSSES</small><strong id="perfLosses">0</strong><p>Marked as losses</p></article>
+    <article class="stat"><small>TOTAL TRADES</small><strong id="perfTotal">0</strong><p>Including open trades</p></article>
+  </div>
+  <article class="panel"><h3>Outcome breakdown</h3><div id="breakdown" class="breakdown"></div></article>
+</section>
+
+<section class="view" id="premium">
+  <div class="intro"><small class="gold">MEMBERSHIP</small><h2>Upgrade your research workflow.</h2><p>One straightforward plan. Manual KVB payment verification.</p></div>
+  <article class="pricing">
+    <div class="price-top">
+      <div><small class="gold">PIPWISE PREMIUM</small><h2>$2 <small>/ month</small></h2><p>For traders who want a more complete analysis workspace.</p></div>
+      <div class="crown">♛</div>
+    </div>
+    <div class="features">
+      <span>✓ &nbsp;Premium analysis access (after backend activation)</span>
+      <span>✓ &nbsp;Expanded journal and performance tools</span>
+      <span>✓ &nbsp;Premium account status</span>
+      <span>✓ &nbsp;Owner-reviewed KVB payments</span>
+    </div>
+    <div class="payment">
+      <h3>▣ &nbsp;Pay with KVB</h3>
+      <p>Transfer the equivalent of USD $2 for one month using the official KVB details supplied by the owner. Bank details are not hard-coded into this public app. Confirm the correct account before publishing payment instructions.</p>
+      <label class="field-label" for="paymentRef">TRANSACTION / REFERENCE NUMBER</label>
+      <input id="paymentRef" class="field" placeholder="Enter your KVB transaction reference">
+      <button id="submitPayment" class="primary full">Submit for verification</button>
+      <div id="paymentMessage" class="message hidden"></div>
+    </div>
+  </article>
+  <article class="panel auth">
+    <h3 id="authTitle">Sign in to your account</h3>
+    <p id="authDesc">Receive a secure sign-in link by email. Configure Supabase to enable account sign-in.</p>
+    <input id="email" class="field" type="email" placeholder="you@example.com">
+    <button id="signIn" class="secondary full">Send sign-in link</button>
+    <div id="authMessage" class="message hidden"></div>
+  </article>
+</section>
+
+<section class="view" id="admin">
+  <div class="intro"><small class="gold">RESTRICTED</small><h2>Owner console</h2><p>Payment review is protected by database role policies.</p></div>
+  <article class="panel">
+    <div class="panel-head">
+      <div><h3>KVB payment submissions</h3><p>Only authorized admin accounts can review submissions.</p></div>
+      <button id="refreshPayments" class="secondary">Refresh</button>
+    </div>
+    <div id="paymentsList" class="empty">Connect Supabase and sign in as an admin to load submissions.</div>
+  </article>
+</section>
+
+<footer>OBI PIPWISE <b>·</b> Independent rebuild <b>·</b> Trade responsibly.</footer>
+</div>
+</main>
+</div>
+
+<div id="tradeModal" class="modal-wrap hidden">
+  <form id="tradeForm" class="modal">
+    <div class="modal-head"><h3>Add journal trade</h3><button type="button" id="closeModal" class="ghost">✕</button></div>
+    <label class="field-label">MARKET</label><input name="symbol" class="field" value="XAUUSD" required>
+    <label class="field-label">DIRECTION</label>
+    <select name="direction" class="field"><option>BUY</option><option>SELL</option></select>
+    <div class="form-grid">
+      <div><label class="field-label">ENTRY</label><input name="entry" class="field" type="number" step="any" required></div>
+      <div><label class="field-label">STOP LOSS</label><input name="sl" class="field" type="number" step="any" required></div>
+      <div><label class="field-label">TAKE PROFIT</label><input name="tp" class="field" type="number" step="any" required></div>
+      <div><label class="field-label">RESULT</label><select name="outcome" class="field"><option>OPEN</option><option>WIN</option><option>LOSS</option><option>BREAKEVEN</option></select></div>
+    </div>
+    <label class="field-label">NOTES</label>
+    <textarea name="notes" class="field" rows="3" placeholder="Setup and execution notes"></textarea>
+    <button class="primary full">Save trade</button>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
