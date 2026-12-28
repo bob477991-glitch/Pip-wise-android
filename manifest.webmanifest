@@ -1,0 +1,19 @@
+
+{
+  "id": "./",
+  "name": "OBI PIPWISE",
+  "short_name": "PIPWISE",
+  "description": "OBI market analysis and trading journal",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090b0e",
+  "theme_color": "#090b0e",
+  "categories": [
+    "finance",
+    "productivity",
+    "business"
+  ],
+  "icons": []
+}
